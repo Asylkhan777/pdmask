@@ -1,0 +1,40 @@
+[build-system]
+requires = ["setuptools>=69"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "pdmask"
+version = "0.1.0"
+description = "Оффлайн-маскирование персональных данных (Казахстан) в DOCX, XLSX, PPTX, CSV, TXT, DOC, XLS, PPT"
+readme = "README.md"
+requires-python = ">=3.11"
+dependencies = [
+    "spacy>=3.8,<3.9",
+    "lxml>=5.0",
+    "openpyxl>=3.1.3",
+    "pillow>=10",
+    'pywin32; sys_platform == "win32"',
+    "typer>=0.12",
+    "customtkinter>=5.2",
+]
+
+[project.optional-dependencies]
+dev = [
+    "pytest>=8",
+    "python-docx>=1.2",
+    "python-pptx>=1.0",
+]
+
+[project.scripts]
+pdmask = "pdmask.cli:app"
+
+[project.gui-scripts]
+pdmask-gui = "pdmask.gui:main"
+
+[tool.setuptools.packages.find]
+include = ["pdmask*"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-ra"
+markers = ["legacy: проверка .doc/.xls/.ppt через LibreOffice (медленно)"]
