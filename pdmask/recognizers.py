@@ -165,6 +165,16 @@ _ID_CONTEXT_RE = re.compile(
 )
 _ID_CARD_RE = re.compile(r"(?<![\w])\d{9}(?!\d)")
 _PASSPORT_RE = re.compile(rf"(?<![\w])[NН]{_SP}?\d{{8}}(?!\d)")
+_FOREIGN_LABEL = (
+    r"(?:№|номер)\s*паспорта|паспорт(?:\s+иностранного\s+гражданина)?|passport(?:\s+(?:no|number))?"
+    r"|document\s+no|вид\s+на\s+жительство|внж"
+)
+_FOREIGN_PASSPORT_RE = re.compile(
+    rf"(?<![\w])(?:{_FOREIGN_LABEL})(?![\w])[ \t\u00a0:№.\-]+"
+    r"(?P<number>[A-Z0-9]+(?:[ \-](?=\d)[A-Z0-9]+)*)(?![\w])",
+    re.IGNORECASE,
+)
+_FOREIGN_SEPARATORS_RE = re.compile(r"[ \-]")
 
 _MONTHS = (
     "января|февраля|марта|апреля|мая|июня|июля|августа|сентября|октября|ноября|декабря"
@@ -201,11 +211,23 @@ def _has_id_context(text: str, start: int, end: int) -> bool:
     m = _ID_CONTEXT_RE.search(after)
     return bool(m) and not _SENTENCE_END_RE.search(after, 0, m.start())
 
+def _is_foreign_number(number: str) -> bool:
+    compact = _FOREIGN_SEPARATORS_RE.sub("", number)
+    return 6 <= len(compact) <= 12 and sum(c.isdigit() for c in compact) >= 4
+
+def find_foreign_passports(text: str) -> list[Match]:
+    return [
+        (m.start("number"), m.end("number"), PASSPORT)
+        for m in _FOREIGN_PASSPORT_RE.finditer(text)
+        if _is_foreign_number(m.group("number"))
+    ]
+
 def find_id_docs(text: str) -> list[Match]:
     numbers: list[Match] = [
         (m.start(), m.end(), ID_CARD) for m in _ID_CARD_RE.finditer(text) if _has_id_context(text, m.start(), m.end())
     ]
     numbers += [(m.start(), m.end(), PASSPORT) for m in _PASSPORT_RE.finditer(text)]
+    numbers += find_foreign_passports(text)
 
     found = list(numbers)
     for start, end, _ in numbers:

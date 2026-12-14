@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "pdmask"
-version = "0.1.0"
+version = "0.1.1"
 description = "Оффлайн-маскирование персональных данных (Казахстан) в DOCX, XLSX, PPTX, CSV, TXT, DOC, XLS, PPT"
 readme = "README.md"
 requires-python = ">=3.11"
